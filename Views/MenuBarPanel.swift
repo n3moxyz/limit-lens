@@ -54,13 +54,29 @@ struct MenuBarPanel: View {
 
                 Spacer()
 
-                Button("Details") {
-                    openMainWindowFromPopup()
+                HStack(spacing: 8) {
+                    Button {
+                        openMainWindowFromPopup()
+                    } label: {
+                        Label("Details", systemImage: "sidebar.right")
+                    }
+                    .help("Open details")
+                    .accessibilityLabel("Open details")
+                    .accessibilityIdentifier("open-main-window-button")
+
+                    Button(role: .destructive) {
+                        store.quitApplication()
+                    } label: {
+                        Label("Quit", systemImage: "power")
+                    }
+                    .help("Quit Limit Lens")
+                    .accessibilityLabel("Quit Limit Lens")
+                    .accessibilityHint("Removes Limit Lens from the menu bar")
+                    .accessibilityIdentifier("quit-limit-lens-menu-button")
                 }
                 .font(.caption)
-                .help("Open details")
-                .accessibilityLabel("Open details")
-                .accessibilityIdentifier("open-main-window-button")
+                .controlSize(.small)
+                .buttonStyle(.bordered)
             }
         }
         .padding(16)

@@ -177,6 +177,10 @@ final class LimitStore: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    func quitApplication() {
+        NSApp.terminate(nil)
+    }
+
     func openCodexLoginInTerminal() {
         openTerminalCommand(
             filename: "limit-lens-codex-login.command",

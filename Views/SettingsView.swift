@@ -9,6 +9,20 @@ struct SettingsView: View {
                 LaunchAtLoginSettings(launchAtLogin: store.launchAtLogin)
             }
 
+            Section("Application") {
+                LabeledContent("Menu bar") {
+                    Button(role: .destructive) {
+                        store.quitApplication()
+                    } label: {
+                        Label("Quit Limit Lens", systemImage: "power")
+                    }
+                    .controlSize(.small)
+                    .accessibilityLabel("Quit Limit Lens")
+                    .accessibilityHint("Removes Limit Lens from the menu bar")
+                    .accessibilityIdentifier("quit-limit-lens-settings-button")
+                }
+            }
+
             Section("Notifications") {
                 Toggle(
                     isOn: Binding(

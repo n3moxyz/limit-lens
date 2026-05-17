@@ -20,6 +20,14 @@ struct LimitLensApp: App {
                 .frame(minWidth: 680, minHeight: 480)
         }
         .defaultSize(width: 760, height: 560)
+        .commands {
+            CommandGroup(replacing: .appTermination) {
+                Button("Quit Limit Lens") {
+                    store.quitApplication()
+                }
+                .keyboardShortcut("q")
+            }
+        }
 
         MenuBarExtra {
             MenuBarPanel()
