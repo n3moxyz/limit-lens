@@ -77,6 +77,14 @@ enum LimitFormatters {
         return resetDate
     }
 
+    static func staleReading(_ snapshot: ProviderSnapshot, at now: Date) -> String? {
+        guard case .stale = snapshot.state else { return nil }
+        guard let date = snapshot.updatedAt else { return "Stale · Age unknown" }
+        let age = max(0, now.timeIntervalSince(date))
+        if age < 60 { return "Stale · Under a minute old" }
+        return "Stale · \(coarseDuration(age)) old"
+    }
+
     static func updatedText(_ date: Date?, relativeTo referenceDate: Date = Date()) -> String {
         guard let date else { return "Never refreshed" }
         if referenceDate.timeIntervalSince(date) < 5 {
