@@ -3,6 +3,9 @@
 Limit Lens is a small native macOS menu-bar app for watching local AI coding
 assistant limits from the desktop.
 
+When a refresh fails, the menu labels the retained reading as stale and shows its age.
+The footer warns about stale data even if the other provider refreshed successfully.
+
 - Codex: reads live ChatGPT/Codex buckets with `codex app-server` and
   `account/rateLimits/read`.
 - Claude: reads `claude auth status --json`, optional Claude Code statusline

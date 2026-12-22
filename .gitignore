@@ -2,3 +2,6 @@
 .build/
 dist/
 .claude/
+.env
+.env.*
+!.env.example

@@ -37,8 +37,11 @@ struct MenuBarPanel: View {
                 onOpenNotificationSettings: store.openNotificationSettings
             )
 
-            MiniProvider(snapshot: store.codex)
-            MiniProvider(snapshot: store.claude)
+            ForEach([store.codex, store.claude], id: \.provider) { snapshot in
+                TimelineView(.periodic(from: .now, by: 30)) { timeline in
+                    MiniProvider(snapshot: snapshot, staleReading: LimitFormatters.staleReading(snapshot, at: timeline.date))
+                }
+            }
 
             Divider()
 
@@ -75,6 +78,7 @@ struct MenuBarPanel: View {
                     .accessibilityIdentifier("quit-limit-lens-menu-button")
                 }
                 .font(.caption)
+                .fixedSize(horizontal: true, vertical: false)
                 .controlSize(.small)
                 .buttonStyle(.bordered)
             }
@@ -91,7 +95,12 @@ struct MenuBarPanel: View {
     }
 
     private func updatedText(relativeTo referenceDate: Date) -> String {
-        LimitFormatters.updatedText(lastUpdatedAt, relativeTo: referenceDate)
+        if [store.codex, store.claude].contains(where: {
+            LimitFormatters.staleReading($0, at: referenceDate) != nil
+        }) {
+            return "Stale data"
+        }
+        return LimitFormatters.updatedText(lastUpdatedAt, relativeTo: referenceDate)
     }
 
     private var lastUpdatedAt: Date? {
@@ -135,6 +144,7 @@ struct MenuBarPanel: View {
 
 private struct MiniProvider: View {
     var snapshot: ProviderSnapshot
+    let staleReading: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -147,6 +157,12 @@ private struct MiniProvider: View {
                 Text(primaryValue)
                     .font(.caption.monospacedDigit().weight(.medium))
                     .foregroundStyle(primaryValue == "--" ? .secondary : .primary)
+            }
+
+            if let staleReading {
+                Label(staleReading, systemImage: "clock.badge.exclamationmark")
+                    .font(.caption.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let window = primaryWindow, let used = window.usedPercent {
@@ -209,8 +225,9 @@ private struct MiniProvider: View {
     }
 
     private var accessibilitySummary: String {
+        let status = staleReading ?? snapshot.state.label
         guard let window = primaryWindow else {
-            return "\(snapshot.state.label). \(weeklyFallbackText)"
+            return "\(status). \(weeklyFallbackText)"
         }
 
         let usage = window.usedPercent.map { "\(LimitFormatters.percentString($0)) used" } ?? "usage not reported"
@@ -220,7 +237,7 @@ private struct MiniProvider: View {
             durationMinutes: window.durationMinutes
         )
 
-        return "\(snapshot.state.label). \(weeklyLabel(for: window)) \(usage). \(reset)"
+        return "\(status). \(weeklyLabel(for: window)) \(usage). \(reset)"
     }
 
     private func weeklyLabel(for window: LimitWindow) -> String {
