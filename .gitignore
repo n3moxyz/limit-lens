@@ -1,7 +1,11 @@
 .DS_Store
 .build/
 dist/
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
+.local/
 .env
 .env.*
 !.env.example
