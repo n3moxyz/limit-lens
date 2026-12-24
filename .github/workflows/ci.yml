@@ -1,16 +1,15 @@
 name: CI
 
+# No run on main: GitHub is often short of macOS runners, and every merge needs this check on its PR.
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   checks:
