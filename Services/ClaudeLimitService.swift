@@ -428,7 +428,20 @@ fileprivate struct ClaudeStatuslineWindowDTO: Decodable {
     }
 }
 
-private struct ClaudeStatuslineBridgeInstaller {
+enum ClaudeStatuslineBridgeError: LocalizedError {
+    case unreadableSettings(path: String)
+
+    var errorDescription: String? {
+        switch self {
+        case let .unreadableSettings(path):
+            "Could not read \(path) as JSON settings. Nothing was changed. Fix the file, then try again."
+        }
+    }
+}
+
+struct ClaudeStatuslineBridgeInstaller {
+    var homeDirectory = FileManager.default.homeDirectoryForCurrentUser
+
     private var fileManager: FileManager { .default }
 
     var isInstalled: Bool {
@@ -450,7 +463,10 @@ private struct ClaudeStatuslineBridgeInstaller {
             try "{}\n".write(to: settingsFile, atomically: true, encoding: .utf8)
         }
 
-        var settings = settingsDictionary() ?? [:]
+        guard var settings = settingsDictionary() else {
+            throw ClaudeStatuslineBridgeError.unreadableSettings(path: settingsFile.path)
+        }
+
         let existingCommand = ((settings["statusLine"] as? [String: Any])?["command"] as? String) ?? ""
 
         if !existingCommand.isEmpty, !existingCommand.contains("limit-lens-statusline-bridge.sh") {
@@ -478,7 +494,7 @@ private struct ClaudeStatuslineBridgeInstaller {
     }
 
     private var claudeDirectory: URL {
-        fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".claude")
+        homeDirectory.appendingPathComponent(".claude")
     }
 
     private var backupDirectory: URL {

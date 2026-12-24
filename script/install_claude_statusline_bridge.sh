@@ -13,12 +13,17 @@ if [ ! -f "$settings_file" ]; then
   printf '{}\n' > "$settings_file"
 fi
 
-existing_command=$(/usr/bin/ruby -rjson -e '
+# Stop before writing anything. An unreadable file must not look like "no statusline command".
+if ! existing_command=$(/usr/bin/ruby -rjson -e '
 path = ARGV.fetch(0)
 settings = JSON.parse(File.read(path))
+abort unless settings.is_a?(Hash)
 command = settings.dig("statusLine", "command")
 puts command if command && !command.empty?
-' "$settings_file" 2>/dev/null || true)
+' "$settings_file" 2>/dev/null); then
+  printf 'Could not read %s as JSON settings. Nothing was changed. Fix the file, then run this again.\n' "$settings_file" >&2
+  exit 1
+fi
 
 case "$existing_command" in
   *limit-lens-statusline-bridge.sh*)
